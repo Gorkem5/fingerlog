@@ -65,9 +65,23 @@ static void test_load() {
     CHECK(r.errors[0].find("line 7") == 0);
 }
 
+static void test_odd_files() {
+    // crlf line endings, comment before the header, nan speed
+    std::istringstream in(
+        "# exported from the app\r\n"
+        "date,learner,deck,target,answer,ms,lps\r\n"
+        "2026-11-02,mira,names,anna,anna,3100,2.5\r\n"
+        "2026-11-02,mira,names,anna,anna,3100,nan\r\n");
+    LoadResult r = load_sessions(in);
+    CHECK(r.items.size() == 1);
+    CHECK(r.errors.size() == 1);
+    CHECK(r.items[0].answer == "anna");
+}
+
 int main() {
     test_split();
     test_dates();
     test_load();
+    test_odd_files();
     TEST_MAIN_END();
 }

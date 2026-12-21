@@ -1,6 +1,7 @@
 #include "session.hpp"
 
 #include <cctype>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 
@@ -78,7 +79,7 @@ LoadResult load_sessions(std::istream& in) {
             continue;
         }
         // header row
-        if (lineno == 1 && f[0] == "date") continue;
+        if (f[0] == "date") continue;
         if (f.size() != 7) {
             err("expected 7 fields, got " + std::to_string(f.size()));
             continue;
@@ -108,9 +109,10 @@ LoadResult load_sessions(std::istream& in) {
             err("bad ms '" + f[5] + "'");
             continue;
         }
+        // ms == 0 is kept on purpose (probably a glitch, but it is still an answer)
         it.ms = static_cast<int>(ms);
         it.lps = std::strtod(f[6].c_str(), &end);
-        if (f[6].empty() || *end != '\0' || it.lps <= 0) {
+        if (f[6].empty() || *end != '\0' || !std::isfinite(it.lps) || it.lps <= 0) {
             err("bad lps '" + f[6] + "'");
             continue;
         }
