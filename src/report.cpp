@@ -11,6 +11,15 @@ static std::string pct(double v) {
     return buf;
 }
 
+static std::string pct_tight(double v) {
+    char buf[16];
+    std::snprintf(buf, sizeof buf, "%.1f%%", v * 100.0);
+    return buf;
+}
+
+// letters with fewer tries than this get a * in the table
+static const int kFewTries = 10;
+
 // most frequent wrong letter for a target letter, "" if there is none
 static std::string top_mistake(const Stats& st, char letter) {
     char best = 0;
@@ -37,13 +46,13 @@ void print_report(std::ostream& os, const Stats& st, const std::string& title) {
     os << "  letters: " << t.attempts << " tried, " << pct(t.accuracy()) << " right, "
        << t.subbed << " swapped, " << t.missed << " missed, " << st.extras << " extra\n";
     os << "  perfect words: " << st.perfect_items << "/" << st.items << " ("
-       << pct(double(st.perfect_items) / st.items) << ")\n";
+       << pct_tight(double(st.perfect_items) / st.items) << ")\n";
     char buf[64];
     std::snprintf(buf, sizeof buf, "%.0f ms per letter", st.ms_per_letter());
     os << "  " << buf << ", " << st.empty_answers << " blank answers\n";
     if (st.doubles.attempts)
         os << "  double letters: " << st.doubles.correct << "/" << st.doubles.attempts << " ("
-           << pct(st.doubles.accuracy()) << ")\n";
+           << pct_tight(st.doubles.accuracy()) << ")\n";
 
     // worst first, ignore letters we have hardly seen
     std::vector<int> order;
@@ -57,11 +66,13 @@ void print_report(std::ostream& os, const Stats& st, const std::string& title) {
     for (int i : order) {
         const LetterStat& ls = st.letters[i];
         char row[128];
-        std::snprintf(row, sizeof row, "    %c     %5d  %5d  %s  %6d  %s\n", 'A' + i, ls.attempts,
-                      ls.correct, pct(ls.accuracy()).c_str(), ls.missed,
+        std::snprintf(row, sizeof row, "    %c%c    %5d  %5d  %s  %6d  %s\n", 'A' + i,
+                      ls.attempts < kFewTries ? '*' : ' ', ls.attempts, ls.correct,
+                      pct(ls.accuracy()).c_str(), ls.missed,
                       top_mistake(st, static_cast<char>('A' + i)).c_str());
         os << row;
     }
+    os << "\n  * fewer than " << kFewTries << " tries, don't read much into it\n";
 }
 
 void print_confusions(std::ostream& os, const Stats& st, int top) {
@@ -78,6 +89,7 @@ void print_confusions(std::ostream& os, const Stats& st, int top) {
     for (auto& e : v) {
         if (shown++ >= top) break;
         const LetterStat& ls = st.letters[e.first.first - 'A'];
+        if (ls.attempts == 0) continue;  // can't happen, aggregate() counts the attempt first
         char row[96];
         std::snprintf(row, sizeof row, "  %c -> %c  %4d   (%s of all %c)\n", e.first.first,
                       e.first.second, e.second, pct(double(e.second) / ls.attempts).c_str(),

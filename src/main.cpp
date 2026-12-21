@@ -28,6 +28,7 @@ struct Options {
     int top = 10;
 };
 
+// TODO: no tests for this yet
 static bool parse_options(int argc, char** argv, int start, Options& o) {
     for (int i = start; i < argc; i++) {
         std::string a = argv[i];
