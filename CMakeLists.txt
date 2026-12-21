@@ -14,6 +14,7 @@ add_library(fingerlog_core
   src/align.cpp
   src/stats.cpp
   src/report.cpp
+  src/trend.cpp
   src/session.cpp
 )
 target_compile_options(fingerlog_core PRIVATE -Wall -Wextra)
@@ -35,6 +36,10 @@ add_executable(test_stats tests/test_stats.cpp)
 target_link_libraries(test_stats PRIVATE fingerlog_core)
 add_test(NAME stats COMMAND test_stats)
 
+add_executable(test_trend tests/test_trend.cpp)
+target_link_libraries(test_trend PRIVATE fingerlog_core)
+add_test(NAME trend COMMAND test_trend)
+
 # run the real binary on the sample log
 add_test(NAME smoke_check
   COMMAND fingerlog check ${CMAKE_SOURCE_DIR}/data/sample_sessions.csv)
@@ -44,5 +49,10 @@ add_test(NAME smoke_explain
 add_test(NAME smoke_report
   COMMAND fingerlog report ${CMAKE_SOURCE_DIR}/data/sample_sessions.csv --learner mira)
 set_tests_properties(smoke_report PROPERTIES PASS_REGULAR_EXPRESSION "letter  tries")
+add_test(NAME smoke_weekly
+  COMMAND fingerlog weekly ${CMAKE_SOURCE_DIR}/data/sample_sessions.csv --learner tomas)
+set_tests_properties(smoke_weekly PROPERTIES PASS_REGULAR_EXPRESSION "2026-09-21")
+add_test(NAME smoke_speed
+  COMMAND fingerlog speed ${CMAKE_SOURCE_DIR}/data/sample_sessions.csv)
 add_test(NAME smoke_confusions
   COMMAND fingerlog confusions ${CMAKE_SOURCE_DIR}/data/sample_sessions.csv --top 5)

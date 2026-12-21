@@ -13,6 +13,7 @@ struct Date {
 };
 
 bool parse_date(const std::string& s, Date& out);
+Date date_from_days(long days);
 
 // one drill item: the clip showed `target`, the learner typed `answer`
 struct Item {

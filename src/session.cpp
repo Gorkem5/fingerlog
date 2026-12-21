@@ -27,6 +27,21 @@ long Date::days() const {
     return era * 146097 + doe - 719468;
 }
 
+Date date_from_days(long z) {
+    z += 719468;
+    long era = (z >= 0 ? z : z - 146096) / 146097;
+    long doe = z - era * 146097;
+    long yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+    long y = yoe + era * 400;
+    long doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    long mp = (5 * doy + 2) / 153;
+    Date out;
+    out.d = static_cast<int>(doy - (153 * mp + 2) / 5 + 1);
+    out.m = static_cast<int>(mp < 10 ? mp + 3 : mp - 9);
+    out.y = static_cast<int>(y + (out.m <= 2));
+    return out;
+}
+
 std::string Date::str() const {
     char buf[16];
     std::snprintf(buf, sizeof buf, "%04d-%02d-%02d", y, m, d);

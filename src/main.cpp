@@ -7,6 +7,7 @@
 #include "report.hpp"
 #include "session.hpp"
 #include "stats.hpp"
+#include "trend.hpp"
 
 using namespace fl;
 
@@ -17,6 +18,8 @@ static int usage() {
                  "  explain      show how each answer lines up with its target\n"
                  "  report       per-letter accuracy for the whole log\n"
                  "  confusions   most common letter swaps\n"
+                 "  weekly       accuracy and speed per week\n"
+                 "  speed        accuracy by signer speed (letters per second)\n"
                  "options:\n"
                  "  --learner NAME   --deck NAME   --since YYYY-MM-DD   --until YYYY-MM-DD\n"
                  "  --top N          (confusions, default 10)\n";
@@ -102,6 +105,14 @@ int main(int argc, char** argv) {
         Stats st = aggregate(res.items, opt.filter);
         std::string title = opt.filter.learner.empty() ? "all learners" : opt.filter.learner;
         print_report(std::cout, st, title);
+        return 0;
+    }
+    if (cmd == "weekly") {
+        print_groups(std::cout, "week of", group_by_week(res.items, opt.filter));
+        return 0;
+    }
+    if (cmd == "speed") {
+        print_groups(std::cout, "speed", group_by_speed(res.items, opt.filter));
         return 0;
     }
     if (cmd == "confusions") {
