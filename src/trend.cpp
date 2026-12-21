@@ -29,18 +29,26 @@ std::vector<Group> group_by_week(const std::vector<Item>& items, const Filter& f
 }
 
 std::vector<Group> group_by_speed(const std::vector<Item>& items, const Filter& f) {
-    static const char* labels[] = {"< 2.5 lps", "2.5 - 3.4", "3.5 - 4.4", "4.5 +"};
-    std::vector<Item> buckets[4];
+    // upper edge (exclusive) and label, keep them together
+    struct Bucket {
+        double below;
+        const char* label;
+    };
+    static const Bucket table[] = {
+        {2.5, "< 2.5 lps"}, {3.5, "2.5 - 3.4"}, {4.5, "3.5 - 4.4"}, {1e9, "4.5 +"}};
+    const int n = sizeof table / sizeof table[0];
+    std::vector<Item> buckets[n];
     for (auto& it : items) {
         if (!f.accepts(it)) continue;
-        int b = it.lps < 2.5 ? 0 : it.lps < 3.5 ? 1 : it.lps < 4.5 ? 2 : 3;
+        int b = 0;
+        while (it.lps >= table[b].below) b++;
         buckets[b].push_back(it);
     }
     std::vector<Group> out;
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < n; i++) {
         if (buckets[i].empty()) continue;
         Group g;
-        g.label = labels[i];
+        g.label = table[i].label;
         g.st = aggregate(buckets[i], Filter{});
         out.push_back(g);
     }
@@ -56,8 +64,9 @@ void print_groups(std::ostream& os, const std::string& first_col, const std::vec
     std::snprintf(row, sizeof row, "%-12s %6s %8s %8s %8s %8s\n", first_col.c_str(), "items",
                   "letters", "perfect", "ms/ltr", "doubles");
     os << row;
+    // TODO: flag weeks with only a couple of items
     for (auto& x : g) {
-        const Stats& st = x.st;
+        const Stats& st = x.st;  // groups always have items, so st.items > 0
         LetterStat t = st.total();
         char dbl[16] = "-";
         if (st.doubles.attempts)

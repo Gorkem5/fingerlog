@@ -34,6 +34,11 @@ static void test_week_start() {
     // round trip
     parse_date("2024-02-29", d);
     CHECK(date_from_days(d.days()).str() == "2024-02-29");
+    // before 1970 (negative day counts)
+    parse_date("1965-07-14", d);  // a wednesday
+    CHECK(d.days() < 0);
+    CHECK(week_start(d).str() == "1965-07-12");
+    CHECK(date_from_days(d.days()).str() == "1965-07-14");
 }
 
 static void test_weeks() {
