@@ -70,7 +70,12 @@ static void test_extras_and_blank() {
     CHECK(st.empty_answers == 1);
     CHECK(st.perfect_items == 0);
     CHECK(st.total().missed == 3);
-    CHECK_NEAR(st.ms_per_letter(), 11000.0 / 6);
+    // the blank one was a timeout, it must not count towards speed
+    CHECK_NEAR(st.ms_per_letter(), 3000.0 / 3);
+
+    // nothing but timeouts: no speed at all, and no division by zero
+    Stats only_blank = aggregate({mk("2026-10-01", "mira", "CAT", "", 8000)}, Filter{});
+    CHECK_NEAR(only_blank.ms_per_letter(), 0.0);
 }
 
 int main() {

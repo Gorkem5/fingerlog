@@ -37,8 +37,8 @@ struct Stats {
     int perfect_items = 0;
     int empty_answers = 0;
     int extras = 0;
-    long total_ms = 0;
-    long total_letters = 0;
+    long total_ms = 0;       // only items that got an answer
+    long total_letters = 0;  // target letters of those same items
     Date first, last;
 
     LetterStat total() const;

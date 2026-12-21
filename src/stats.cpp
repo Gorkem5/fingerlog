@@ -31,9 +31,12 @@ Stats aggregate(const std::vector<Item>& items, const Filter& f) {
         if (st.items == 0 || it.date.days() < st.first.days()) st.first = it.date;
         if (st.items == 0 || it.date.days() > st.last.days()) st.last = it.date;
         st.items++;
-        st.total_ms += it.ms;
-        st.total_letters += static_cast<long>(it.target.size());
-        if (it.answer.empty()) st.empty_answers++;
+        if (it.answer.empty()) {
+            st.empty_answers++;  // timeout, the ms value says nothing about speed
+        } else {
+            st.total_ms += it.ms;
+            st.total_letters += static_cast<long>(it.target.size());
+        }
 
         auto ops = align(it.target, it.answer);
         bool perfect = true;
