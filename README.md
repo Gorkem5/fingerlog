@@ -56,6 +56,8 @@ fingerlog suggest     <log.csv> <words.txt>  words to practise next
 Options (where they make sense): `--learner NAME`, `--deck NAME`,
 `--since YYYY-MM-DD`, `--until YYYY-MM-DD`, `--top N`,
 `--format text|json|csv` (report, weekly, speed, confusions).
+`--top N` requires a positive integer that fits in an `int`; malformed or
+out-of-range values produce an error and exit status 2.
 
 ## Example
 
@@ -100,7 +102,6 @@ with double letters if those are your weak spot.
   handshape groups (see issue #9).
 - `ms` is for the whole word, so ms per letter is only an average. Blank answers
   are left out of it.
-- `--top` uses `atoi`, so `--top 5abc` is read as 5.
 - Weeks with just a few items look like a trend in `weekly` but are noise.
 - The sample data is generated, not from real learners.
 

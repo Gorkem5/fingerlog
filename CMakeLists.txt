@@ -76,3 +76,10 @@ add_test(NAME smoke_speed
   COMMAND fingerlog speed ${CMAKE_SOURCE_DIR}/data/sample_sessions.csv)
 add_test(NAME smoke_confusions
   COMMAND fingerlog confusions ${CMAKE_SOURCE_DIR}/data/sample_sessions.csv --top 5)
+
+add_test(NAME cli_top
+  COMMAND ${CMAKE_COMMAND}
+          -DAPP=$<TARGET_FILE:fingerlog>
+          -DLOG=${CMAKE_SOURCE_DIR}/data/sample_sessions.csv
+          -DWORDS=${CMAKE_SOURCE_DIR}/data/words.txt
+          -P ${CMAKE_SOURCE_DIR}/tests/test_top.cmake)

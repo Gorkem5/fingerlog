@@ -1,7 +1,9 @@
+#include <cerrno>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
+#include <limits>
 #include <string>
 
 #include "align.hpp"
@@ -37,7 +39,6 @@ struct Options {
     Format fmt = Format::Text;
 };
 
-// TODO: no tests for this yet
 static bool parse_options(int argc, char** argv, int start, Options& o) {
     for (int i = start; i < argc; i++) {
         std::string a = argv[i];
@@ -68,11 +69,15 @@ static bool parse_options(int argc, char** argv, int start, Options& o) {
                 return false;
             }
         } else if (a == "--top") {
-            o.top = std::atoi(v.c_str());
-            if (o.top <= 0) {
+            char* end = nullptr;
+            errno = 0;
+            const long top = std::strtol(v.c_str(), &end, 10);
+            if (end == v.c_str() || *end != '\0' || errno == ERANGE ||
+                top <= 0 || top > std::numeric_limits<int>::max()) {
                 std::cerr << "--top needs a positive number\n";
                 return false;
             }
+            o.top = static_cast<int>(top);
         } else {
             std::cerr << "unknown option " << a << "\n";
             return false;
