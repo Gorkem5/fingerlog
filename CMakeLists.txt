@@ -16,6 +16,7 @@ add_library(fingerlog_core
   src/report.cpp
   src/trend.cpp
   src/suggest.cpp
+  src/export.cpp
   src/session.cpp
 )
 target_compile_options(fingerlog_core PRIVATE -Wall -Wextra)
@@ -45,6 +46,10 @@ add_executable(test_suggest tests/test_suggest.cpp)
 target_link_libraries(test_suggest PRIVATE fingerlog_core)
 add_test(NAME suggest COMMAND test_suggest)
 
+add_executable(test_export tests/test_export.cpp)
+target_link_libraries(test_export PRIVATE fingerlog_core)
+add_test(NAME export COMMAND test_export)
+
 # run the real binary on the sample log
 add_test(NAME smoke_check
   COMMAND fingerlog check ${CMAKE_SOURCE_DIR}/data/sample_sessions.csv)
@@ -61,6 +66,12 @@ add_test(NAME smoke_suggest
   COMMAND fingerlog suggest ${CMAKE_SOURCE_DIR}/data/sample_sessions.csv
           ${CMAKE_SOURCE_DIR}/data/words.txt --learner mira --top 8)
 set_tests_properties(smoke_suggest PROPERTIES PASS_REGULAR_EXPRESSION "weak:")
+add_test(NAME smoke_json
+  COMMAND fingerlog report ${CMAKE_SOURCE_DIR}/data/sample_sessions.csv --learner tomas --format json)
+set_tests_properties(smoke_json PROPERTIES PASS_REGULAR_EXPRESSION "\"letters\": \\[")
+add_test(NAME smoke_csv
+  COMMAND fingerlog weekly ${CMAKE_SOURCE_DIR}/data/sample_sessions.csv --format csv)
+set_tests_properties(smoke_csv PROPERTIES PASS_REGULAR_EXPRESSION "group,items,letter_accuracy")
 add_test(NAME smoke_speed
   COMMAND fingerlog speed ${CMAKE_SOURCE_DIR}/data/sample_sessions.csv)
 add_test(NAME smoke_confusions

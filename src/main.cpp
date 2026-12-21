@@ -5,6 +5,7 @@
 #include <string>
 
 #include "align.hpp"
+#include "export.hpp"
 #include "report.hpp"
 #include "session.hpp"
 #include "stats.hpp"
@@ -25,13 +26,15 @@ static int usage() {
                  "  suggest      fingerlog suggest <sessions.csv> <words.txt>: words to drill next\n"
                  "options:\n"
                  "  --learner NAME   --deck NAME   --since YYYY-MM-DD   --until YYYY-MM-DD\n"
-                 "  --top N          (confusions and suggest, default 10)\n";
+                 "  --top N          (confusions and suggest, default 10)\n"
+                 "  --format F       text (default), json or csv; for report, weekly, speed, confusions\n";
     return 2;
 }
 
 struct Options {
     Filter filter;
     int top = 10;
+    Format fmt = Format::Text;
 };
 
 // TODO: no tests for this yet
@@ -59,6 +62,11 @@ static bool parse_options(int argc, char** argv, int start, Options& o) {
                 return false;
             }
             o.filter.has_until = true;
+        } else if (a == "--format") {
+            if (!parse_format(v, o.fmt)) {
+                std::cerr << "--format must be text, json or csv\n";
+                return false;
+            }
         } else if (a == "--top") {
             o.top = std::atoi(v.c_str());
             if (o.top <= 0) {
@@ -113,20 +121,20 @@ int main(int argc, char** argv) {
     if (cmd == "report") {
         Stats st = aggregate(res.items, opt.filter);
         std::string title = opt.filter.learner.empty() ? "all learners" : opt.filter.learner;
-        print_report(std::cout, st, title);
+        write_report(std::cout, st, title, opt.fmt);
         return 0;
     }
     if (cmd == "weekly") {
-        print_groups(std::cout, "week of", group_by_week(res.items, opt.filter));
+        write_groups(std::cout, "week of", group_by_week(res.items, opt.filter), opt.fmt);
         return 0;
     }
     if (cmd == "speed") {
-        print_groups(std::cout, "speed", group_by_speed(res.items, opt.filter));
+        write_groups(std::cout, "speed", group_by_speed(res.items, opt.filter), opt.fmt);
         return 0;
     }
     if (cmd == "confusions") {
         Stats st = aggregate(res.items, opt.filter);
-        print_confusions(std::cout, st, opt.top);
+        write_confusions(std::cout, st, opt.top, opt.fmt);
         return 0;
     }
     if (cmd == "suggest") {
