@@ -88,7 +88,9 @@ void write_report(std::ostream& os, const Stats& st, const std::string& title, F
     os << "  \"ms_per_letter\": " << num(st.ms_per_letter()) << ",\n";
     os << "  \"letter_accuracy\": " << num(t.accuracy()) << ",\n";
     os << "  \"doubles\": ";
-    letter_json(os, '2', st.doubles);
+    os << "{\"attempts\":" << st.doubles.attempts << ",\"correct\":" << st.doubles.correct
+       << ",\"missed\":" << st.doubles.missed << ",\"swapped\":" << st.doubles.subbed
+       << ",\"accuracy\":" << num(st.doubles.accuracy()) << "}";
     os << ",\n  \"letters\": [";
     bool first = true;
     for (int i = 0; i < 26; i++) {
@@ -133,12 +135,7 @@ void write_confusions(std::ostream& os, const Stats& st, int top, Format fmt) {
         print_confusions(os, st, top);
         return;
     }
-    std::vector<std::pair<std::pair<char, char>, int>> v(st.confusions.begin(),
-                                                         st.confusions.end());
-    std::sort(v.begin(), v.end(), [](auto& a, auto& b) {
-        if (a.second != b.second) return a.second > b.second;
-        return a.first < b.first;
-    });
+    std::vector<Confusion> v = sorted_confusions(st);
     if (static_cast<int>(v.size()) > top) v.resize(top);
     if (fmt == Format::Csv) {
         os << "target,typed,count\n";

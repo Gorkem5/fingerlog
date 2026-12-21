@@ -75,12 +75,17 @@ void print_report(std::ostream& os, const Stats& st, const std::string& title) {
     os << "\n  * fewer than " << kFewTries << " tries, don't read much into it\n";
 }
 
-void print_confusions(std::ostream& os, const Stats& st, int top) {
-    std::vector<std::pair<std::pair<char, char>, int>> v(st.confusions.begin(), st.confusions.end());
-    std::sort(v.begin(), v.end(), [](auto& a, auto& b) {
+std::vector<Confusion> sorted_confusions(const Stats& st) {
+    std::vector<Confusion> v(st.confusions.begin(), st.confusions.end());
+    std::sort(v.begin(), v.end(), [](const Confusion& a, const Confusion& b) {
         if (a.second != b.second) return a.second > b.second;
         return a.first < b.first;
     });
+    return v;
+}
+
+void print_confusions(std::ostream& os, const Stats& st, int top) {
+    std::vector<Confusion> v = sorted_confusions(st);
     if (v.empty()) {
         os << "no substitutions found\n";
         return;

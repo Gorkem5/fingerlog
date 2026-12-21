@@ -55,6 +55,8 @@ static void test_outputs() {
     CHECK(has(js.str(), "\"title\": \"mi\\\"ra\""));
     CHECK(has(js.str(), "\"items\": 2"));
     CHECK(has(js.str(), "{\"letter\":\"M\",\"attempts\":2"));
+    CHECK(has(js.str(), "\"doubles\": {\"attempts\":0"));
+    CHECK(!has(js.str(), "\"letter\":\"2\""));
 
     std::ostringstream cf;
     write_confusions(cf, st, 5, Format::Csv);
